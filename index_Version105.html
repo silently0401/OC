@@ -1,0 +1,1136 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OC網站</title>
+
+  <style>
+    :root {
+      --blue: #176bc4;
+      --cyan: #00aaff;
+      --pink: #e347a8;
+      --ink: #203047;
+      --muted: #718198;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 15%, rgba(0, 170, 255, 0.34), transparent 24%),
+        radial-gradient(circle at 86% 20%, rgba(227, 71, 168, 0.26), transparent 26%),
+        radial-gradient(circle at 70% 88%, rgba(92, 112, 255, 0.22), transparent 24%),
+        linear-gradient(135deg, #edf6ff 0%, #f9fbfd 48%, #f8eff8 100%);
+      background-attachment: fixed;
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .home {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 38px;
+    }
+
+    .home-frame {
+      width: min(1440px, 100%);
+      min-height: min(820px, calc(100vh - 76px));
+      display: grid;
+      grid-template-columns: minmax(0, 58%) minmax(340px, 42%);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.48);
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      box-shadow:
+        inset 0 1px rgba(255, 255, 255, 0.7),
+        0 24px 70px rgba(67, 109, 155, 0.12);
+    }
+
+    .art-panel {
+      position: relative;
+      isolation: isolate;
+      min-height: 620px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 65% 35%, rgba(84, 159, 236, 0.22), transparent 28%),
+        linear-gradient(145deg, rgba(255, 255, 255, 0.26), rgba(237, 244, 251, 0.14));
+    }
+
+    .art-panel::before {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(115deg, rgba(0, 170, 255, 0.12), transparent 42%, rgba(227, 71, 168, 0.11)),
+        repeating-linear-gradient(0deg, transparent 0 5px, rgba(23, 107, 196, 0.05) 6px);
+    }
+
+    .particle-canvas {
+      position: absolute;
+      z-index: 3;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .menu-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 30px;
+      padding: 72px 9%;
+      background: rgba(255, 255, 255, 0.08);
+      border-left: 1px solid rgba(255, 255, 255, 0.38);
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+    }
+
+    .menu-heading {
+      position: relative;
+      align-self: stretch;
+    }
+
+    .menu-heading small {
+      color: var(--blue);
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+    }
+
+    .menu-heading h1 {
+      position: relative;
+      width: fit-content;
+      margin: 8px 0 0;
+      font-size: clamp(32px, 4vw, 52px);
+      letter-spacing: 0.1em;
+      text-shadow:
+        3px 0 rgba(0, 170, 255, 0.42),
+        -3px 0 rgba(227, 71, 168, 0.38);
+    }
+
+    .menu-heading h1::before,
+    .menu-heading h1::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .menu-heading h1::before {
+      color: var(--cyan);
+      clip-path: inset(12% 0 68% 0);
+      transform: translate(-4px, 0);
+    }
+
+    .menu-heading h1::after {
+      color: var(--pink);
+      clip-path: inset(58% 0 14% 0);
+      transform: translate(4px, 0);
+    }
+
+    .menu-heading h1.glitch {
+      animation: title-glitch 3.2s steps(2, end) infinite;
+    }
+
+    .menu-heading h1.glitch::before {
+      animation: title-cyan-slice 3.2s steps(2, end) infinite;
+    }
+
+    .menu-heading h1.glitch::after {
+      animation: title-pink-slice 3.2s steps(2, end) infinite;
+    }
+
+    @keyframes title-glitch {
+      0%, 88%, 90%, 92%, 94%, 96%, 100% {
+        transform: translate(0);
+        clip-path: inset(0);
+      }
+      89% { transform: translate(-2px, 1px); clip-path: inset(8% 0 72% 0); }
+      91% { transform: translate(2px, -1px); clip-path: inset(48% 0 28% 0); }
+      93% { transform: translate(-1px, 0); clip-path: inset(72% 0 8% 0); }
+      95% { transform: translate(1px, 1px); clip-path: inset(25% 0 55% 0); }
+    }
+
+    @keyframes title-cyan-slice {
+      0%, 88%, 90%, 92%, 94%, 96%, 100% { opacity: 0; transform: translate(0); }
+      89%, 91%, 93%, 95% { opacity: 0.72; transform: translate(-4px, 0); }
+    }
+
+    @keyframes title-pink-slice {
+      0%, 88%, 90%, 92%, 94%, 96%, 100% { opacity: 0; transform: translate(0); }
+      89%, 91%, 93%, 95% { opacity: 0.68; transform: translate(4px, 0); }
+    }
+
+    .menu-button {
+      position: relative;
+      isolation: isolate;
+      width: min(290px, 86%);
+      min-height: 68px;
+      overflow: visible;
+      color: var(--ink);
+      border: 1px solid rgba(23, 107, 196, 0.42);
+      background: rgba(76, 158, 232, 0.055);
+      backdrop-filter: blur(10px) saturate(140%);
+      -webkit-backdrop-filter: blur(10px) saturate(140%);
+      box-shadow:
+        inset 0 1px rgba(255, 255, 255, 0.32),
+        2px 0 rgba(0, 170, 255, 0.10),
+        -2px 0 rgba(227, 71, 168, 0.09),
+        0 10px 26px rgba(32, 84, 138, 0.04);
+      font-size: 21px;
+      letter-spacing: 0.12em;
+      transition: 160ms ease;
+    }
+
+    .menu-button:nth-of-type(even) {
+      transform: translateX(18px);
+    }
+
+    .menu-button:hover {
+      color: var(--blue);
+      background: rgba(76, 158, 232, 0.105);
+      border-color: rgba(23, 107, 196, 0.68);
+      transform: translateY(-2px);
+    }
+
+    .menu-button:active {
+      background: rgba(76, 158, 232, 0.14);
+      transform: scale(0.985);
+    }
+
+    .menu-button.is-glitch {
+      color: transparent;
+      background: rgba(255, 255, 255, 0.025);
+      border-color: rgba(255, 255, 255, 0.82);
+      text-shadow:
+        5px 0 rgba(0, 170, 255, 0.95),
+        -5px 0 rgba(227, 71, 168, 0.95);
+      box-shadow:
+        8px 0 rgba(0, 170, 255, 0.42),
+        -8px 0 rgba(227, 71, 168, 0.42),
+        0 0 18px rgba(255, 255, 255, 0.18);
+      animation: glitch-split 620ms steps(2, end);
+    }
+
+    .menu-button.is-glitch::before,
+    .menu-button.is-glitch::after {
+      content: attr(data-label);
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      font-size: 21px;
+      letter-spacing: 0.12em;
+      mix-blend-mode: screen;
+    }
+
+    .menu-button.is-glitch::before {
+      color: var(--cyan);
+      clip-path: inset(4% 0 48% 0);
+      animation: glitch-cyan 620ms steps(2, end);
+    }
+
+    .menu-button.is-glitch::after {
+      color: var(--pink);
+      clip-path: inset(48% 0 4% 0);
+      animation: glitch-pink 620ms steps(2, end);
+    }
+
+    @keyframes glitch-split {
+      0% { clip-path: inset(0); transform: translate(0); }
+      8% { clip-path: inset(2% 0 78% 0); transform: translate(-3px, 1px) skewX(-2deg); }
+      18% { clip-path: inset(58% 0 18% 0); transform: translate(4px, -1px) skewX(3deg); }
+      32% { clip-path: inset(20% 0 62% 0); transform: translate(-2px, 2px); }
+      46% { clip-path: inset(72% 0 6% 0); transform: translate(3px, -1px) skewX(-2deg); }
+      62% { clip-path: inset(34% 0 42% 0); transform: translate(-2px, 1px); }
+      78% { clip-path: inset(82% 0 3% 0); transform: translate(2px, -1px) skewX(1deg); }
+      100% { clip-path: inset(0); transform: translate(0); }
+    }
+
+    @keyframes glitch-cyan {
+      0%, 100% { opacity: 0; transform: translate(-7px, 0); }
+      8%, 18%, 32%, 46%, 62%, 78% { opacity: 1; transform: translate(-7px, 0); }
+    }
+
+    @keyframes glitch-pink {
+      0%, 100% { opacity: 0; transform: translate(7px, 0); }
+      8%, 18%, 32%, 46%, 62%, 78% { opacity: 1; transform: translate(7px, 0); }
+    }
+
+    .overlay {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      visibility: hidden;
+      opacity: 0;
+      background: rgba(224, 233, 243, 0.12);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: 180ms ease;
+    }
+
+    .overlay.open {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .dialog {
+      width: min(900px, 100%);
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid rgba(23, 107, 196, 0.42);
+      background: rgba(76, 158, 232, 0.055);
+      backdrop-filter: blur(10px) saturate(140%);
+      -webkit-backdrop-filter: blur(10px) saturate(140%);
+      box-shadow:
+        inset 0 1px rgba(255, 255, 255, 0.32),
+        2px 0 rgba(0, 170, 255, 0.10),
+        -2px 0 rgba(227, 71, 168, 0.09),
+        0 10px 26px rgba(32, 84, 138, 0.04);
+    }
+
+    .dialog-header,
+    .dialog-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 24px;
+      border-bottom: 1px solid rgba(220, 229, 239, 0.35);
+      background: rgba(76, 158, 232, 0.055);
+    }
+
+    .dialog-title {
+      margin: 0;
+      font-size: 27px;
+      letter-spacing: 0.1em;
+      text-shadow:
+        3px 0 rgba(0, 170, 255, 0.38),
+        -3px 0 rgba(227, 71, 168, 0.32);
+    }
+
+    .dialog-title small {
+      display: block;
+      margin-top: 5px;
+      color: var(--blue);
+      font-family: Consolas, monospace;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+    }
+
+    .icon-button,
+    .primary-button,
+    .secondary-button,
+    .delete-button {
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 1px solid rgba(23, 107, 196, 0.55);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: 150ms ease;
+    }
+
+    .icon-button {
+      width: 42px;
+      padding: 0;
+      color: var(--blue);
+      background: rgba(76, 158, 232, 0.055);
+      font-size: 22px;
+    }
+
+    .icon-button:hover,
+    .primary-button:hover {
+      color: white;
+      background: rgba(23, 107, 196, 0.55);
+    }
+
+    .primary-button {
+      color: var(--ink);
+      background: rgba(76, 158, 232, 0.10);
+    }
+
+    .secondary-button {
+      color: var(--blue);
+      background: rgba(76, 158, 232, 0.055);
+    }
+
+    .delete-button {
+      color: #a64444;
+      border-color: rgba(215, 164, 164, 0.55);
+      background: rgba(255, 255, 255, 0.055);
+    }
+
+    .toolbar-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .records {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      padding: 22px 24px 28px;
+      overflow-y: auto;
+      background: rgba(76, 158, 232, 0.035);
+    }
+
+    .record {
+      min-width: 0;
+      padding: 18px;
+      border: 1px solid rgba(23, 107, 196, 0.26);
+      background: rgba(76, 158, 232, 0.055);
+      backdrop-filter: blur(10px) saturate(140%);
+      -webkit-backdrop-filter: blur(10px) saturate(140%);
+    }
+
+    .record.profile-record,
+    .record.gallery-record {
+      display: grid;
+      grid-template-columns: minmax(110px, 35%) minmax(0, 1fr);
+      align-items: start;
+      gap: 18px;
+    }
+
+    .profile-record .profile-card-image,
+    .profile-record .profile-image-placeholder,
+    .gallery-record .gallery-card-image,
+    .gallery-record .gallery-image-placeholder {
+      width: 100%;
+      min-height: 180px;
+      height: 100%;
+      max-height: 300px;
+      grid-column: 1;
+      grid-row: 1;
+      object-fit: cover;
+      border: 1px solid rgba(23, 107, 196, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .profile-record .profile-image-placeholder,
+    .gallery-record .gallery-image-placeholder {
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .profile-record .profile-card-content,
+    .gallery-record .gallery-card-content {
+      grid-column: 2;
+      min-width: 0;
+    }
+
+    .profile-card-content h3,
+    .gallery-card-content h3,
+    .record:not(.profile-record):not(.gallery-record) h3 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      text-shadow:
+        2px 0 rgba(0, 170, 255, 0.30),
+        -2px 0 rgba(227, 71, 168, 0.26);
+    }
+
+    .record p {
+      margin: 5px 0;
+      color: #65758a;
+      font-size: 14px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .profile-detail {
+      color: #65758a;
+    }
+
+    .record-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .record-actions button {
+      min-height: 34px;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 42px 20px;
+      color: var(--muted);
+      text-align: center;
+      border: 1px dashed rgba(23, 107, 196, 0.38);
+      background: rgba(76, 158, 232, 0.055);
+    }
+
+    .form-wrap {
+      padding: 18px 24px 24px;
+      overflow-y: auto;
+      background: rgba(76, 158, 232, 0.035);
+    }
+
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 12px;
+      color: var(--ink);
+      border: 1px solid rgba(23, 107, 196, 0.30);
+      outline: none;
+      background: rgba(76, 158, 232, 0.055);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .field textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: rgba(23, 107, 196, 0.72);
+    }
+
+    .field input[type="file"] {
+      padding: 8px;
+      cursor: pointer;
+    }
+
+    .field input[type="file"]::file-selector-button {
+      margin-right: 12px;
+      padding: 8px 12px;
+      color: var(--blue);
+      border: 1px solid rgba(23, 107, 196, 0.55);
+      background: rgba(76, 158, 232, 0.055);
+      cursor: pointer;
+    }
+
+    .image-preview {
+      width: 100%;
+      max-height: 280px;
+      display: block;
+      margin-top: 8px;
+      object-fit: contain;
+      border: 1px solid rgba(23, 107, 196, 0.26);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 40;
+      right: 24px;
+      bottom: 24px;
+      padding: 13px 18px;
+      color: white;
+      background: rgba(23, 107, 196, 0.82);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: 180ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 850px) {
+      .home { padding: 20px; }
+      .home-frame { grid-template-columns: 1fr; }
+      .art-panel { min-height: 46vh; }
+      .menu-panel { min-height: 430px; }
+      .menu-heading { text-align: center; }
+      .menu-heading h1 { margin-inline: auto; }
+
+      .menu-button,
+      .menu-button:nth-of-type(even) {
+        width: min(360px, 88%);
+        transform: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .home { padding: 12px; }
+      .records { grid-template-columns: 1fr; }
+      .overlay { padding: 12px; }
+
+      .record.profile-record,
+      .record.gallery-record {
+        grid-template-columns: 96px minmax(0, 1fr);
+        gap: 12px;
+        padding: 14px;
+      }
+
+      .profile-record .profile-card-image,
+      .profile-record .profile-image-placeholder,
+      .gallery-record .gallery-card-image,
+      .gallery-record .gallery-image-placeholder {
+        min-height: 140px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .particle-canvas {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="home">
+    <div class="home-frame">
+      <div class="art-panel" id="art-panel">
+        <canvas class="particle-canvas" aria-hidden="true"></canvas>
+      </div>
+
+      <nav class="menu-panel" aria-label="首頁選單">
+        <div class="menu-heading">
+          <small>ORIGINAL CHARACTER</small>
+          <h1 class="glitch" data-text="OC網站">OC網站</h1>
+        </div>
+
+        <button class="menu-button" type="button" data-label="世界觀" data-section="world">世界觀</button>
+        <button class="menu-button" type="button" data-label="角色檔案" data-section="profile">角色檔案</button>
+        <button class="menu-button" type="button" data-label="畫廊" data-section="gallery">畫廊</button>
+        <button class="menu-button" type="button" data-label="關於" data-section="about">關於</button>
+      </nav>
+    </div>
+  </main>
+
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <section class="dialog" role="dialog" aria-modal="true">
+      <header class="dialog-header">
+        <h2 class="dialog-title">
+          <span id="section-title">資料</span>
+          <small id="section-subtitle">ARCHIVE</small>
+        </h2>
+        <button class="icon-button" id="close-dialog" type="button" aria-label="關閉">×</button>
+      </header>
+
+      <div class="dialog-toolbar" id="list-toolbar">
+        <p class="toolbar-note" id="toolbar-note"></p>
+        <button class="primary-button" id="add-record" type="button">＋ 新增資料</button>
+      </div>
+
+      <div class="records" id="records"></div>
+
+      <div class="form-wrap" id="form-wrap" hidden>
+        <form class="form" id="record-form">
+          <div class="field">
+            <label id="name-label" for="record-name">標題</label>
+            <input id="record-name" name="name" maxlength="80" required>
+          </div>
+
+          <div class="field" id="age-field" hidden>
+            <label for="record-age">年齡</label>
+            <input id="record-age" name="age" maxlength="40" placeholder="例如：19歲">
+          </div>
+
+          <div class="field" id="description-field">
+            <label for="record-description">介紹／內容</label>
+            <textarea id="record-description" name="description" maxlength="3000" required></textarea>
+          </div>
+
+          <div class="field" id="detail-field" hidden>
+            <label for="record-detail">身高／身分</label>
+            <input id="record-detail" name="detail" maxlength="120" placeholder="例如：168 cm｜資料修復師">
+          </div>
+
+          <div class="field" id="other-field" hidden>
+            <label for="record-other">其他資料</label>
+            <textarea id="record-other" name="other" maxlength="3000" placeholder="例如：生日、能力、喜好、補充資料"></textarea>
+          </div>
+
+          <div class="field" id="image-field">
+            <label for="record-image">上傳圖片</label>
+            <input id="record-image" name="image" type="file" accept="image/*">
+            <img class="image-preview" id="image-preview" alt="圖片預覽" hidden>
+          </div>
+
+          <div class="form-actions">
+            <button class="secondary-button" id="cancel-form" type="button">取消</button>
+            <button class="primary-button" type="submit">儲存</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "oc-website-transparent";
+
+    const sectionInfo = {
+      world: ["世界觀", "WORLD"],
+      profile: ["角色檔案", "CHARACTERS"],
+      gallery: ["畫廊", "GALLERY"],
+      about: ["關於", "ABOUT"]
+    };
+
+    const examples = {
+      world: [{
+        id: "world-example",
+        name: "霓虹第九區",
+        description: "雨夜映著藍色霓虹。這座城市有許多尚未揭開的秘密。",
+        detail: "",
+        other: "",
+        image: ""
+      }],
+      profile: [{
+        id: "profile-example",
+        name: "林澄",
+        age: "19歲",
+        detail: "168 cm｜資料修復師",
+        other: "",
+        description: "安靜、敏銳，不擅長表達情緒。",
+        image: ""
+      }],
+      gallery: [{
+        id: "gallery-example",
+        name: "角色立繪",
+        description: "可以放置角色立繪、表情差分或設定稿。",
+        detail: "",
+        other: "",
+        image: ""
+      }],
+      about: [{
+        id: "about-example",
+        name: "關於網站",
+        description: "可以放作者介紹、創作理念或社群連結。",
+        detail: "",
+        other: "",
+        image: ""
+      }]
+    };
+
+    function clone(value) {
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : clone(examples);
+      } catch {
+        return clone(examples);
+      }
+    }
+
+    let data = loadData();
+    let activeSection = "";
+    let editingId = null;
+    let selectedImage = "";
+
+    const overlay = document.querySelector("#overlay");
+    const recordsElement = document.querySelector("#records");
+    const toolbar = document.querySelector("#list-toolbar");
+    const formWrap = document.querySelector("#form-wrap");
+    const form = document.querySelector("#record-form");
+    const toast = document.querySelector("#toast");
+    const imageInput = document.querySelector("#record-image");
+    const imagePreview = document.querySelector("#image-preview");
+
+    function escapeHTML(value = "") {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[character]);
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        return true;
+      } catch {
+        notify("儲存空間不足，請使用較小的圖片");
+        return false;
+      }
+    }
+
+    function notify(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function showList() {
+      toolbar.hidden = false;
+      recordsElement.hidden = false;
+      formWrap.hidden = true;
+    }
+
+    function openSection(section) {
+      activeSection = section;
+
+      document.querySelector("#section-title").textContent = sectionInfo[section][0];
+      document.querySelector("#section-subtitle").textContent = sectionInfo[section][1];
+      document.querySelector("#add-record").textContent =
+        section === "profile" ? "＋ 新增角色檔案" : "＋ 新增資料";
+
+      document.querySelector("#toolbar-note").textContent =
+        section === "profile"
+          ? "角色卡會顯示圖片、年齡、介紹與身高／身分；其他資料只保留在編輯表單。"
+          : section === "gallery"
+            ? "畫廊卡片會將圖片顯示在左側，資訊顯示在右側。"
+            : "示範資料可以編輯，也可以新增自己的內容。";
+
+      overlay.classList.add("open");
+      overlay.setAttribute("aria-hidden", "false");
+      showList();
+      renderRecords();
+    }
+
+    function closeSection() {
+      overlay.classList.remove("open");
+      overlay.setAttribute("aria-hidden", "true");
+    }
+
+    function showForm(record = null) {
+      editingId = record?.id || null;
+      selectedImage = record?.image || "";
+
+      toolbar.hidden = true;
+      recordsElement.hidden = true;
+      formWrap.hidden = false;
+
+      const isProfile = activeSection === "profile";
+      const isGallery = activeSection === "gallery";
+
+      document.querySelector("#name-label").textContent =
+        isProfile ? "角色姓名" : "標題";
+
+      document.querySelector("#age-field").hidden = !isProfile;
+      document.querySelector("#detail-field").hidden = !isProfile;
+      document.querySelector("#other-field").hidden = !isProfile;
+      document.querySelector("#image-field").hidden = !(isProfile || isGallery);
+
+      form.elements.name.value = record?.name || "";
+      form.elements.age.value = record?.age || "";
+      form.elements.description.value = record?.description || "";
+      form.elements.detail.value = record?.detail || "";
+      form.elements.other.value = record?.other || "";
+      imageInput.value = "";
+
+      if (selectedImage) {
+        imagePreview.src = selectedImage;
+        imagePreview.hidden = false;
+      } else {
+        imagePreview.removeAttribute("src");
+        imagePreview.hidden = true;
+      }
+
+      form.elements.name.focus();
+    }
+
+    function renderRecords() {
+      const records = data[activeSection] || [];
+
+      if (records.length === 0) {
+        recordsElement.innerHTML =
+          `<div class="empty-state">目前沒有資料，請按「新增」建立內容。</div>`;
+        return;
+      }
+
+      recordsElement.innerHTML = records.map(record => {
+        if (activeSection === "profile") {
+          const imageMarkup = record.image
+            ? `<img class="profile-card-image" src="${escapeHTML(record.image)}" alt="${escapeHTML(record.name)}">`
+            : `<div class="profile-image-placeholder">尚未上傳角色圖片</div>`;
+
+          return `
+            <article class="record profile-record">
+              ${imageMarkup}
+              <div class="profile-card-content">
+                <h3>${escapeHTML(record.name)}</h3>
+                ${record.age ? `<p><strong>年齡：</strong>${escapeHTML(record.age)}</p>` : ""}
+                ${record.description ? `<p>${escapeHTML(record.description)}</p>` : ""}
+                ${record.detail ? `<p class="profile-detail">${escapeHTML(record.detail)}</p>` : ""}
+                <div class="record-actions">
+                  <button class="secondary-button" type="button" data-action="edit" data-id="${escapeHTML(record.id)}">編輯</button>
+                  <button class="delete-button" type="button" data-action="delete" data-id="${escapeHTML(record.id)}">刪除</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }
+
+        if (activeSection === "gallery") {
+          const imageMarkup = record.image
+            ? `<img class="gallery-card-image" src="${escapeHTML(record.image)}" alt="${escapeHTML(record.name)}">`
+            : `<div class="gallery-image-placeholder">尚未上傳圖片</div>`;
+
+          return `
+            <article class="record gallery-record">
+              ${imageMarkup}
+              <div class="gallery-card-content">
+                <h3>${escapeHTML(record.name)}</h3>
+                ${record.description ? `<p>${escapeHTML(record.description)}</p>` : ""}
+                <div class="record-actions">
+                  <button class="secondary-button" type="button" data-action="edit" data-id="${escapeHTML(record.id)}">編輯</button>
+                  <button class="delete-button" type="button" data-action="delete" data-id="${escapeHTML(record.id)}">刪除</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }
+
+        return `
+          <article class="record">
+            <h3>${escapeHTML(record.name)}</h3>
+            <p>${escapeHTML(record.description)}</p>
+            <div class="record-actions">
+              <button class="secondary-button" type="button" data-action="edit" data-id="${escapeHTML(record.id)}">編輯</button>
+              <button class="delete-button" type="button" data-action="delete" data-id="${escapeHTML(record.id)}">刪除</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll(".menu-button").forEach(button => {
+      button.addEventListener("click", () => {
+        button.classList.remove("is-glitch");
+        void button.offsetWidth;
+        button.classList.add("is-glitch");
+
+        setTimeout(() => {
+          button.classList.remove("is-glitch");
+          openSection(button.dataset.section);
+        }, 300);
+      });
+    });
+
+    document.querySelector("#close-dialog").addEventListener("click", closeSection);
+    document.querySelector("#add-record").addEventListener("click", () => showForm());
+    document.querySelector("#cancel-form").addEventListener("click", showList);
+
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay) closeSection();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeSection();
+    });
+
+    imageInput.addEventListener("change", () => {
+      const file = imageInput.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith("image/")) {
+        imageInput.value = "";
+        notify("請選擇圖片檔案");
+        return;
+      }
+
+      if (file.size > 2 * 1024 * 1024) {
+        imageInput.value = "";
+        notify("請選擇小於 2 MB 的圖片");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        selectedImage = String(reader.result);
+        imagePreview.src = selectedImage;
+        imagePreview.hidden = false;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    recordsElement.addEventListener("click", event => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+
+      const record = data[activeSection].find(item => item.id === button.dataset.id);
+      if (!record) return;
+
+      if (button.dataset.action === "edit") {
+        showForm(record);
+      }
+
+      if (button.dataset.action === "delete") {
+        if (!confirm(`確定要刪除「${record.name}」嗎？`)) return;
+
+        data[activeSection] = data[activeSection].filter(item => item.id !== record.id);
+        saveData();
+        renderRecords();
+        notify("已刪除");
+      }
+    });
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+
+      const values = new FormData(form);
+      const record = {
+        id: editingId || crypto.randomUUID(),
+        name: values.get("name").trim(),
+        age: activeSection === "profile" ? values.get("age").trim() : "",
+        description: values.get("description").trim(),
+        detail: activeSection === "profile" ? values.get("detail").trim() : "",
+        other: activeSection === "profile" ? values.get("other").trim() : "",
+        image: selectedImage
+      };
+
+      if (!record.name || !record.description) return;
+
+      if (editingId) {
+        data[activeSection] = data[activeSection].map(item =>
+          item.id === editingId ? record : item
+        );
+        notify("資料已更新");
+      } else {
+        data[activeSection].unshift(record);
+        notify("已新增資料");
+      }
+
+      saveData();
+      form.reset();
+      selectedImage = "";
+      imagePreview.removeAttribute("src");
+      imagePreview.hidden = true;
+      showList();
+      renderRecords();
+    });
+
+    const artPanel = document.querySelector("#art-panel");
+    const particleCanvas = artPanel.querySelector(".particle-canvas");
+    const particleContext = particleCanvas.getContext("2d");
+    const reducedMotion =
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let particles = [];
+
+    function resizeParticles() {
+      const rectangle = artPanel.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+
+      particleCanvas.width = rectangle.width * ratio;
+      particleCanvas.height = rectangle.height * ratio;
+      particleContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+      particles = Array.from(
+        { length: Math.min(48, Math.floor(rectangle.width / 16)) },
+        () => ({
+          x: Math.random() * rectangle.width,
+          y: Math.random() * rectangle.height,
+          size: Math.random() * 2 + 0.7,
+          speed: Math.random() * 0.35 + 0.12,
+          drift: (Math.random() - 0.5) * 0.28,
+          hue: Math.random() > 0.5 ? 195 : 300,
+          alpha: Math.random() * 0.45 + 0.2
+        })
+      );
+    }
+
+    function drawParticles() {
+      const rectangle = artPanel.getBoundingClientRect();
+      particleContext.clearRect(0, 0, rectangle.width, rectangle.height);
+
+      particles.forEach(particle => {
+        particle.y -= particle.speed;
+        particle.x += particle.drift;
+
+        if (particle.y < -6) {
+          particle.y = rectangle.height + 6;
+          particle.x = Math.random() * rectangle.width;
+        }
+
+        if (particle.x < 0) particle.x = rectangle.width;
+        if (particle.x > rectangle.width) particle.x = 0;
+
+        particleContext.beginPath();
+        particleContext.fillStyle =
+          `hsla(${particle.hue}, 90%, 65%, ${particle.alpha})`;
+        particleContext.shadowColor =
+          `hsla(${particle.hue}, 90%, 65%, 0.8)`;
+        particleContext.shadowBlur = 9;
+        particleContext.arc(
+          particle.x,
+          particle.y,
+          particle.size,
+          0,
+          Math.PI * 2
+        );
+        particleContext.fill();
+      });
+
+      particleContext.shadowBlur = 0;
+      requestAnimationFrame(drawParticles);
+    }
+
+    if (!reducedMotion) {
+      resizeParticles();
+      drawParticles();
+      window.addEventListener("resize", resizeParticles);
+    }
+  </script>
+</body>
+</html>
